@@ -1,0 +1,564 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The smallest 2-edge-coloured graph without a majority 3-partition has 11 vertices: a computer-assisted proof},pdfauthor={Anders Houlberg}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\sm}{\setminus}
+\newcommand{\code}[1]{\texttt{#1}}
+\emergencystretch=1.5em
+\title{The smallest 2-edge-coloured graph without a majority 3-partition has 11 vertices: a computer-assisted proof}
+\author{Anders Houlberg\\[2pt]
+\small Ainders Math Lab, Copenhagen, Denmark\\
+\small ORCID \href{https://orcid.org/0009-0001-5943-3957}{0009-0001-5943-3957}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A majority 3-partition of a 2-edge-coloured graph is a partition of the vertices into three classes such that,
+for each colour separately, every vertex has at least as many neighbours outside its class as inside it.
+Bang-Jensen, Pirot and Yeo constructed a 2-edge-coloured graph on 147 vertices without such a partition and asked
+for the largest $N$ such that every 2-edge-coloured graph on $N$ vertices has one.
+We show that $N=10$. The upper bound is an explicit graph with 11 vertices and 31 edges, with a short proof by hand.
+The lower bound is computer-assisted: lemmas proved by hand reduce it to 50 cases, which split into 940 propositional formulas.
+A SAT solver refuted each formula, and separate programs checked the proofs that the solver wrote.
+A second proof, with separately written formula programs and another case split,
+confirms the result for all graphs on at most 10 vertices.
+There is no formalisation in a proof assistant.
+\end{abstract}
+
+\section{Introduction}
+
+Every finite graph has a partition of its vertices into two classes such that each vertex has at least half of its
+neighbours in the other class: take a partition with the largest number of edges between the classes.
+Bang-Jensen, Pirot and Yeo~\cite{BPY} studied the same condition for graphs whose edges have two colours, where it
+must hold for each colour separately. Combining one such partition for each colour gives four classes that always work
+\cite[Section~1]{BPY}. Three classes do not always suffice: the authors construct a graph on $7+4\binom73=147$ vertices
+that has no majority 3-partition. They remark that smaller examples may exist, and they ask the following.
+
+\medskip
+\noindent\textbf{Problem} (\cite[Problem 7.1]{BPY}). \emph{Determine the largest $N$ such that every 2-edge-colored graph $H$ on
+$N$ vertices has a majority 3-partition.}
+
+\begin{theorem}[computer-assisted]\label{thm:main}
+Every 2-edge-coloured graph on at most $10$ vertices has a majority 3-partition, and there is a 2-edge-coloured graph on
+$11$ vertices that has none. Hence the answer to the problem is $N=10$.
+\end{theorem}
+
+If a graph has no majority 3-partition, then adding isolated vertices keeps this property. So such graphs exist
+for every order from $11$ on, and $N$ is well defined.
+
+Section~\ref{sec:def} gives the definitions and Section~\ref{sec:graph} the graph on 11 vertices.
+Sections~\ref{sec:lemmas}--\ref{sec:low} reduce the lower bound to a finite list of cases.
+Section~\ref{sec:second} describes a second proof with another case split.
+Section~\ref{sec:formulas} explains the formulas, and Section~\ref{sec:trust} what was checked and what must be trusted.
+The last sections cover related work, open questions, and what has not been done.
+
+\section{Definitions}\label{sec:def}
+
+Graphs are finite and simple. In a \emph{2-edge-coloured graph} $G=(V,E)$ every edge has exactly one of the colours $1,2$.
+The graph need not be complete. For a vertex $v$, a set $X\subseteq V$ and a colour $c$, let $d_{c,X}(v)$ be the
+number of edges $vx$ of colour $c$ with $x\in X$, and let $d_c(v)=d_{c,V}(v)$ be the \emph{colour-$c$ degree}.
+The \emph{total degree} is $d_1(v)+d_2(v)$.
+
+\begin{definition}[\cite{BPY}]
+A \emph{majority $k$-partition} is a partition $V=V_1\cup\dots\cup V_k$ into disjoint sets such that for every
+$c\in\{1,2\}$ and $i\in\{1,\dots,k\}$
+\[ d_{c,V_i}(v)\le d_{c,V\sm V_i}(v)\qquad\text{for all } v\in V_i .\]
+\end{definition}
+
+Classes may be empty. For $k=3$ and $|V|\ge3$ this makes no difference, because splitting a class into two never destroys the condition.
+A graph is \emph{bad} if it has no majority 3-partition.
+
+A set $X\subseteq V$ is \emph{$c$-good} if $d_{c,X}(v)\le\frac12d_c(v)$ for all $v\in X$, and \emph{good} if it is both
+1-good and 2-good. Otherwise it is \emph{$c$-bad}, respectively \emph{bad}. A majority 3-partition is therefore a partition
+of $V$ into three good sets, some of which may be empty. We use these simple facts without further mention.
+\begin{itemize}\itemsep2pt
+\item Subsets of $c$-good sets are $c$-good. Sets with at most one vertex are good.
+\item If $S\subseteq W\subseteq V$ and $S$ is good in the induced subgraph $G[W]$, then $S$ is good in $G$: the degrees inside $S$ are
+the same and the colour degrees can only grow.
+\item If $V$ is a union of at most three disjoint good sets, then $G$ is not bad.
+\end{itemize}
+
+\section{The graph on 11 vertices}\label{sec:graph}
+
+Let $G_{11}$ be the graph in Figure~\ref{fig:g11} and Table~\ref{tab:g11}. It has 19 edges of colour~1 and 12 edges of colour~2.
+The last two columns of the table give $\lfloor d_c/2\rfloor$, the largest number of colour-$c$ neighbours
+that a vertex may have in its own class.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[scale=1.12,
+ vx/.style={circle,draw,fill=white,minimum size=17pt,inner sep=0pt,font=\small},
+ a/.style={red!75!black,line width=0.7pt}, b/.style={blue!70!black,line width=1.3pt,dash pattern=on 4pt off 2pt}]
+\coordinate (u) at (-1,3.6); \coordinate (v) at (-1,-3.6);
+\coordinate (x1) at (-5.2,1.7); \coordinate (x2) at (-5.2,0); \coordinate (x3) at (-5.2,-1.7);
+\coordinate (y1) at (-2.4,0.9); \coordinate (y2) at (-2.4,-0.9);
+\coordinate (s) at (-0.1,0); \coordinate (t2) at (1.9,0.9); \coordinate (t1) at (1.9,-0.9); \coordinate (w) at (4.4,0);
+\foreach \x in {x1,x2,x3} {\draw[a] (\x)--(y1); \draw[a] (\x)--(y2); \draw[b] (u)--(\x); \draw[a] (v)--(\x);}
+\draw[a] (u)--(v); \draw[b] (u)--(y1); \draw[b] (u)--(y2); \draw[b] (u)--(t1); \draw[b] (u)--(t2);
+\draw[a] (v)--(s); \draw[a] (v)--(t1); \draw[a] (v)--(t2); \draw[b] (v)--(w);
+\draw[a] (s)--(y1); \draw[a] (s)--(y2); \draw[a] (s)--(w); \draw[b] (s)--(t1); \draw[b] (s)--(t2);
+\draw[a] (t1)--(t2); \draw[a] (t1)--(y2); \draw[a] (t2)--(y1); \draw[b] (w)--(t1); \draw[b] (w)--(t2);
+\node[vx] at (u) {$u$}; \node[vx] at (v) {$v$};
+\node[vx] at (x1) {$x_1$}; \node[vx] at (x2) {$x_2$}; \node[vx] at (x3) {$x_3$};
+\node[vx] at (y1) {$y_1$}; \node[vx] at (y2) {$y_2$}; \node[vx] at (s) {$s$};
+\node[vx] at (t1) {$t_1$}; \node[vx] at (t2) {$t_2$}; \node[vx] at (w) {$w$};
+\draw[a] (2.6,3.5)--(3.4,3.5) node[right,black,font=\small]{colour 1 (19 edges)};
+\draw[b] (2.6,3.0)--(3.4,3.0) node[right,black,font=\small]{colour 2 (12 edges)};
+\end{tikzpicture}
+\caption{The graph $G_{11}$, which has no majority 3-partition. Crossings of lines are not vertices.}\label{fig:g11}
+\end{figure}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}clllcc@{}}\toprule
+Vertex & File label & Neighbours in colour 1 & Neighbours in colour 2 & $\lfloor d_1/2\rfloor$ & $\lfloor d_2/2\rfloor$\\\midrule
+$u$ & 1 & $v$ & $x_1,x_2,x_3,y_1,y_2,t_1,t_2$ & 0 & 3\\
+$v$ & 8 & $u,x_1,x_2,x_3,s,t_1,t_2$ & $w$ & 3 & 0\\
+$x_1,x_2,x_3$ & 0, 2, 6 & $v,y_1,y_2$ & $u$ & 1 & 0\\
+$y_1$ & 7 & $x_1,x_2,x_3,s,t_2$ & $u$ & 2 & 0\\
+$y_2$ & 10 & $x_1,x_2,x_3,s,t_1$ & $u$ & 2 & 0\\
+$s$ & 3 & $v,w,y_1,y_2$ & $t_1,t_2$ & 2 & 1\\
+$t_1$ & 4 & $v,t_2,y_2$ & $u,s,w$ & 1 & 1\\
+$t_2$ & 5 & $v,t_1,y_1$ & $u,s,w$ & 1 & 1\\
+$w$ & 9 & $s$ & $v,t_1,t_2$ & 0 & 1\\\bottomrule
+\end{tabular}
+\caption{Adjacency lists of $G_{11}$. The file labels are those of \code{graph/graph11.txt}.}\label{tab:g11}
+\end{table}
+
+\begin{proposition}\label{prop:g11}
+$G_{11}$ has no majority 3-partition.
+\end{proposition}
+\begin{proof}
+Suppose there is one. An entry $0$ in Table~\ref{tab:g11} means that the vertex shares its class with no neighbour of that colour. Therefore
+$u$ is separated from $v,x_1,x_2,x_3,y_1,y_2$; also $v$ is separated from $w$, and $w$ from $s$.
+Let $A$ be the class of $u$, let $B$ be the class of $v$, and let $C$ be the third class. Then no $x_i$ and no $y_j$ is in $A$, and $w\notin B$.
+
+We first note a consequence of the entries for $t_1$ and $t_2$.
+\begin{quote}
+$(\ast)$ If $s\notin B$, then $t_1,t_2\notin A$.
+\end{quote}
+Indeed, if $t_i\in A$, then $u$ is already one colour-2 neighbour of $t_i$ in its class, so $s,w\notin A$. Together with $s,w\notin B$ this
+puts $s$ and $w$ in $C$. But $s$ and $w$ are separated.
+
+\emph{Case 1: $y_1,y_2\in C$.} Each $x_i$ may have only one of its colour-1 neighbours $v,y_1,y_2$ in its class, so $x_i\notin C$, and hence $x_1,x_2,x_3\in B$.
+Now $v$ has three colour-1 neighbours in $B$, which is its maximum. So $s,t_1,t_2\notin B$, and by $(\ast)$ $t_1,t_2\in C$.
+Then $t_1$ has the two colour-1 neighbours $t_2,y_2$ in its class, but it may have only one.
+
+\emph{Case 2: some $y_j\in B$.} An $x_i\in B$ would have the two colour-1 neighbours $v,y_j$ in its class. So $x_1,x_2,x_3\in C$.
+A vertex $y_k\in C$ would then have three colour-1 neighbours in its class, but the maximum is two. So $y_1,y_2\in B$.
+Now $s\in B$ would have $v,y_1,y_2$ in its class (maximum two), $t_1\in B$ would have $v,y_2$, and $t_2\in B$ would have $v,y_1$ (maximum one).
+So $s,t_1,t_2\notin B$, and by $(\ast)$ $t_1,t_2\in C$.
+Both $s$ and $w$ have $t_1$ and $t_2$ as colour-2 neighbours and may have only one in their class. So $s,w\in A$, but $s$ and $w$ are separated.
+\end{proof}
+
+As a check by computer, two short programs test all $3^{11}=177\,147$ maps from the vertices to three classes directly against the definition. None is a
+majority partition. The graph was found by a local search over 2-edge-coloured graphs that lowers the number of majority 3-partitions.
+
+\section{Lemmas for the lower bound}\label{sec:lemmas}
+
+Let $E_c(G)$ be the set of vertices whose colour-$c$ degree is even (zero included).
+
+\begin{lemma}[parity normal form]\label{lem:nf}
+If there is a bad graph on $n$ vertices, then there is one on the same vertex set in which, for each colour $c$, any two vertices of $E_c$ are joined by
+an edge of the other colour. In such a graph $|E_1\cap E_2|\le1$, and $|E_1|\equiv|E_2|\equiv n\pmod2$.
+\end{lemma}
+\begin{proof}
+Let $G$ be bad, and let $u,w$ be distinct vertices of $E_c$ that are not joined in the other colour.
+
+(a) Suppose $uw$ is an edge of colour $c$. Let $G'=G-uw$. In a majority partition of $G'$, the class containing $u$ contains at most
+$\lfloor(d_c(u)-1)/2\rfloor=\frac12d_c(u)-1$ colour-$c$ neighbours of $u$ in $G'$, and hence at most $\frac12d_c(u)$ in $G$. The same holds for $w$ and the class containing $w$, and
+nothing changes at the other vertices or in the other colour. So every majority 3-partition of $G'$ is one of $G$, and $G'$ is bad.
+
+(b) Suppose $u$ and $w$ are not adjacent. Let $G'$ be $G$ with a new edge $uw$ of colour $c$. In a majority partition of $G'$, the class containing $u$ contains at most
+$\lfloor(d_c(u)+1)/2\rfloor=\frac12d_c(u)$ colour-$c$ neighbours of $u$ in $G'$, and at most as many in $G$. The same holds for $w$ and the class containing $w$. So again $G'$ is bad.
+
+Each step makes two even colour degrees odd and changes no other parity. So the process ends, and then no such pair is left.
+Two vertices of $E_1\cap E_2$ would have to be joined in both colours. So $|E_1\cap E_2|\le1$. Finally, the number of vertices of odd colour-$c$ degree is even.
+\end{proof}
+
+\begin{lemma}[total degree]\label{lem:deg}
+Let $G$ be a bad graph on $n$ vertices, and suppose that every graph on $n-1$ vertices has a majority 3-partition. Then every vertex of $G$ has total degree at least $3$.
+\end{lemma}
+\begin{proof}
+Suppose $v$ has total degree at most $2$. Take a majority 3-partition of $G-v$, and add $v$ to a class that contains no neighbour of $v$. Then $v$ has no neighbour in
+its class, and each neighbour of $v$ only gains an edge to another class. So $G$ is not bad.
+\end{proof}
+
+Because of this lemma, the orders must be treated one after the other. For order $n$ we need the result for order $n-1$, down to the smallest orders.
+\emph{Orders 1 to 6} are settled by enumeration: a program goes through all $3^{\binom n2}$ labelled graphs
+($14\,348\,907$ for $n=6$) and finds a majority 3-partition for each. This uses no lemma and no solver.
+For the rest of the paper, let $7\le n\le10$, and assume that no graph on fewer than $n$ vertices is bad.
+Lemma~\ref{lem:nf} keeps the vertex set, so if a bad graph on $n$ vertices exists, there is one with both properties:
+\begin{equation}\label{eq:nf}
+\text{$G$ is bad, in parity normal form, and has all total degrees at least $3$.}
+\end{equation}
+
+\begin{lemma}\label{lem:two}
+Every $c$-good set is the union of two disjoint good sets.
+\end{lemma}
+\begin{proof}
+Let $X$ be $c$-good and let $c'$ be the other colour. Choose a partition $X=X_1\cup X_2$ with the largest number of colour-$c'$ edges between $X_1$ and $X_2$. Moving a single vertex
+does not increase this number, so each $v\in X_i$ satisfies $d_{c',X_i}(v)\le\frac12d_{c',X}(v)\le\frac12d_{c'}(v)$. So $X_i$ is $c'$-good. As a subset of $X$, it is also $c$-good.
+\end{proof}
+
+\begin{lemma}[good triples; computer-assisted]\label{lem:triple}
+In every 2-edge-coloured graph on at least $7$ vertices there is a good set of size $3$.
+\end{lemma}
+\begin{proof}
+It suffices to treat $7$ vertices, since a good set of an induced subgraph is good in the whole graph.
+For $7$ vertices, a single formula states that no triple is good. It uses no normal form, no degree condition and no ordering of the vertices, and
+it is refuted with a checked proof (Section~\ref{sec:formulas}).
+\end{proof}
+
+\begin{lemma}[good pairs]\label{lem:pair}
+If all total degrees are at least $3$, then every set $R$ with $|R|\ge4$ contains a good pair.
+\end{lemma}
+\begin{proof}
+A pair $\{u,v\}$ is bad exactly if $uv$ is an edge of some colour $c$ and $d_c(u)=1$ or $d_c(v)=1$. A vertex $u$ with $d_c(u)=1$ makes at most one pair bad through
+colour $c$. It cannot have colour degree $1$ in both colours, since its total degree would then be $2$. So each vertex of $R$ accounts for at most one bad pair, and $R$ contains at most
+$|R|<\binom{|R|}2$ bad pairs.
+\end{proof}
+
+\begin{lemma}[smallest bad sets]\label{lem:star}
+Let $Z$ be a bad set of size $r+1$ all of whose proper subsets are good. Then $r\ge1$, and there are a colour $c$ and a vertex $z\in Z$ such that $z$ is joined to all other vertices of $Z$
+in colour $c$ and $d_c(z)<2r$.
+\end{lemma}
+\begin{proof}
+Single vertices are good, so $r\ge1$. As $Z$ is bad, there are $z\in Z$ and $c$ with $d_{c,Z}(z)>\frac12d_c(z)$. If some $y\in Z\sm\{z\}$ were not joined to $z$ in colour $c$, then
+$Z\sm\{y\}$ would be bad for the same reason. So $d_{c,Z}(z)=r$, and $d_c(z)<2r$.
+\end{proof}
+
+\begin{lemma}[complements]\label{lem:compl}
+Let $G$ be bad, and let $X$ be $c$-good for at least one colour $c$. Then $V\sm X$ is bad. In particular, $V$ itself is neither 1-good nor 2-good.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:two}, $X$ is a union of two disjoint good sets. If $V\sm X$ were good (for instance empty), then $V$ would be a union of three disjoint good sets.
+\end{proof}
+
+\section{The case split}\label{sec:abr}
+
+Let $G$ be as in~\eqref{eq:nf}. We make four choices, one after the other.
+\begin{enumerate}\itemsep1pt
+\item Let $a$ be the size of a largest good set.
+\item Let $b$ be the largest size of a good set that is disjoint from some good set of size $a$.
+\item Consider all pairs $(A,B)$ of disjoint good sets with $|A|=a$ and $|B|=b$; by the choice of $b$ there is at least one. For such a pair, the rest $C=V\sm(A\cup B)$ has $n-a-b$ vertices. It is bad, because
+otherwise $A,B,C$ would be a majority 3-partition. Let $\rho(A,B)$ be the smallest size of a bad subset of $C$. Choose a pair $(A,B)$ for which $\rho(A,B)$ is as small as possible, and let $r+1$ be this smallest value.
+From now on, $A$, $B$ and $C$ belong to this pair.
+\item Choose a bad subset $Z$ of $C$ with $r+1$ vertices. All its proper subsets are good, since $r+1$ is the smallest size of a bad subset of $C$.
+\end{enumerate}
+Then $1\le r\le |C|-1$. By Lemma~\ref{lem:star}, there are a vertex $z\in Z$ and the set $U=Z\sm\{z\}$ with $|U|=r$ such that $z$ is joined to all of $U$ in one colour,
+and its degree in this colour is less than $2r$. If necessary we exchange the names of the two colours, so that this is colour~1. All conditions used so far are symmetric in the colours.
+
+Not all values of $(a,b)$ occur, for these reasons.
+\begin{description}\itemsep1pt
+\item[(R1)] $a\ge3$, by Lemma~\ref{lem:triple}.
+\item[(R2)] $b\le a$, since $a$ is the maximum.
+\item[(R3)] If $n-a\ge7$, then $b\ge3$: apply Lemma~\ref{lem:triple} to $G[V\sm A]$.
+\item[(R4)] If $n-a\ge4$, then $b\ge2$: apply Lemma~\ref{lem:pair} to $R=V\sm A$.
+\item[(R5)] If $n-a\ge1$, then $b\ge1$, since single vertices are good.
+\item[(R6)] $n-a-b\ge2$, since $C$ is bad.
+\end{description}
+Table~\ref{tab:ten} shows what remains for $n=10$, and Table~\ref{tab:small} for $n=7,8,9$.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}c|ccccccc@{}}\toprule
+$a\backslash b$ & 0 & 1 & 2 & 3 & 4 & 5 & $\ge6$\\\midrule
+$0,1,2$ & R1 & R1 & R1 & R1 & R1 & R1 & R1\\
+3 & R3 & R3 & R3 & Section~\ref{sec:cells} & R2 & R2 & R2\\
+4 & R4 & R4 & $r=1,2,3$ & $r=1,2$ & $r=1$ & R2 & R2\\
+5 & R4 & R4 & $r=1,2$ & $r=1$ & R6 & R6 & --\\
+6 & R4 & R4 & $r=1$ & R6 & R6 & -- & --\\
+7 & R5 & $r=1$ & R6 & R6 & -- & -- & --\\
+8 & R5 & R6 & R6 & -- & -- & -- & --\\
+9 & R5 & R6 & -- & -- & -- & -- & --\\
+10 & R6 & -- & -- & -- & -- & -- & --\\\bottomrule
+\end{tabular}
+\caption{Order $10$: all pairs $(a,b)$ with $a+b\le10$ (a dash means $a+b>10$). Each excluded pair is marked with one reason. Eleven triples $(a,b,r)$ remain,
+and the pair $(3,3)$ is treated in Section~\ref{sec:cells}.}\label{tab:ten}
+\end{table}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}cl@{\qquad}l@{}}\toprule
+$n$ & Remaining triples $(a,b,r)$ & Excluded pairs $(a,b)$ with $a\ge3$, $b\le a$, $a+b\le n$\\\midrule
+7 & $(3,2,1)$, $(4,1,1)$ & R4: $(3,0),(3,1)$;\ R5: $(4,0),(5,0),(6,0)$;\\
+&& R6: $(3,3),(4,2),(4,3),(5,1),(5,2),(6,1),(7,0)$\\[2pt]
+8 & $(3,2,1)$, $(3,2,2)$, $(3,3,1)$, & R4: $(3,0),(3,1),(4,0),(4,1)$;\ R5: $(5,0),(6,0),(7,0)$;\\
+&$(4,2,1)$, $(5,1,1)$ & R6: $(4,3),(4,4),(5,2),(5,3),(6,1),(6,2),(7,1),(8,0)$\\[2pt]
+9 & $(3,2,1)$, $(3,2,2)$, $(3,2,3)$, & R4: $(3,0),(3,1),(4,0),(4,1),(5,0),(5,1)$;\\
+&$(3,3,1)$, $(3,3,2)$, $(4,2,1)$, & R5: $(6,0),(7,0),(8,0)$;\\
+&$(4,2,2)$, $(4,3,1)$, $(5,2,1)$, & R6: $(4,4),(5,3),(5,4),(6,2),(6,3),(7,1),(7,2),(8,1),(9,0)$\\
+&$(6,1,1)$ &\\\bottomrule
+\end{tabular}
+\caption{Orders $7,8,9$: $2+5+10=17$ cases. All pairs with $a\le2$ are excluded by R1 and all pairs with $b>a$ by R2.}\label{tab:small}
+\end{table}
+
+Three kinds of further conditions follow from the choices, and the formulas contain them.
+\begin{itemize}\itemsep2pt
+\item Every set of $a+1$ vertices is bad, and if $b<a$, then no good set of size $a$ is disjoint from a good set of size $b+1$.
+\item Subsets of $C$ with at most $r$ vertices are good. The same holds for \emph{every} pair $(A',B')$ of disjoint good sets of sizes $a$ and $b$: if $V\sm(A'\cup B')$ contained a bad set with at most $r$ vertices, then
+$\rho(A',B')\le r$, and that pair would have been chosen instead of $(A,B)$. For $r=1$ this says nothing, since single vertices are good. For $r\ge2$ the formulas contain it.
+\item In the cases $(4,4,1)$, $(4,3,1)$ and $(4,3,2)$ of order $10$, the formulas also contain Lemma~\ref{lem:compl}: for each $X$ with $|X|\ge n-a$ and each colour $c$, the set $X$ is $c$-bad or $V\sm X$ is bad.
+(For smaller $X$, the complement has more than $a$ vertices and is bad anyway.)
+\end{itemize}
+For order $10$ we also assume that some colour degree is at least $4$. This is justified in Section~\ref{sec:low}.
+
+\section{Order 10 without a good set of size 4}\label{sec:cells}
+
+Let $G$ be as in~\eqref{eq:nf} with $n=10$ and $a=3$. We use a different split here.
+
+\emph{No $c$-good set has $7$ or more vertices.} By Lemma~\ref{lem:two} it would be the union of two disjoint good sets, and one of them would have at least $4$ vertices.
+
+Take partitions $V=V_1\cup V_2$ and $V=W_1\cup W_2$ such that $V_1,V_2$ are 1-good and $W_1,W_2$ are 2-good. They exist by the maximum cut argument.
+Each of these four sets has at most $6$ and hence at least $4$ vertices. The cells $V_i\cap W_j$ are good, so they have at most $3$ vertices each. Their sizes add up to $10$, so
+they are $3,3,3,1$ or $3,3,2,2$ in some order. Let $M$ be the $2\times2$ matrix of the sizes $|V_i\cap W_j|$. We may exchange the two rows, exchange the two columns, and
+transpose $M$ if we also exchange the two colours. Up to these operations $M$ is one of
+\[
+M_1=\begin{pmatrix}3&3\\3&1\end{pmatrix},\qquad
+M_2=\begin{pmatrix}3&3\\2&2\end{pmatrix},\qquad
+M_3=\begin{pmatrix}3&2\\2&3\end{pmatrix}.
+\]
+Indeed, a single $1$ can be moved to the lower right corner. If the sizes are $3,3,2,2$, then the two $3$s are in one row, in one column (transpose), or on a diagonal.
+
+This gives three cases. The formulas say that the rows of $M$ (the sets $V_i$) are 1-good and the columns (the sets $W_j$) are 2-good, that every set of $4$ vertices is bad, and that every set of $7$ vertices is 1-bad and 2-bad.
+In particular, each $4$-subset of $V_i$ must be 2-bad, and each $4$-subset of $W_j$ must be 1-bad. Three classes on $10$ vertices include one with at least $4$ vertices, so ``no
+good set of size $4$'' already implies that the graph is bad. $M_1$ and $M_3$ do not change under a transpose, so there the names of the
+colours are still free. We use this to assume that at least as many vertices have $d_1\ge4$ as have $d_2\ge4$. Again we assume that some colour degree is at least $4$.
+
+\section{Order 10 with all colour degrees at most 3}\label{sec:low}
+
+The $11+3$ cases of order $10$ above assume that some colour degree is at least $4$. It remains to exclude graphs as in~\eqref{eq:nf} with $n=10$ in which all colour degrees are at most $3$. We split them by
+\[ \beta=|E_1\cap E_2|,\qquad p=|E_1\sm E_2|,\qquad q=|E_2\sm E_1| .\]
+By Lemma~\ref{lem:nf}, $\beta\in\{0,1\}$, and $\beta+p$ and $\beta+q$ are even. Also $\beta+p+q\le10$, and we may assume $p\ge q$ by exchanging the colours. This leaves exactly $18$ classes:
+\begin{align*}
+\beta=0:\quad (p,q)&=(0,0),(2,0),(2,2),(4,0),(4,2),(4,4),(6,0),(6,2),(6,4),(8,0),(8,2),(10,0);\\
+\beta=1:\quad (p,q)&=(1,1),(3,1),(3,3),(5,1),(5,3),(7,1).
+\end{align*}
+There is one formula for each class. It fixes which vertices belong to $E_1$ and $E_2$, bounds the colour degrees by $3$, and says that no 3-partition is a majority partition.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:g11} gives the graph on 11 vertices. For the other part, orders $1$ to $6$ are settled by enumeration. Let $n$ be $7$, $8$, $9$ or $10$, in this order, and suppose that there is a bad graph on
+$n$ vertices. Since no smaller graph is bad, there is a graph $G$ as in~\eqref{eq:nf}. If $n\le9$, then $G$ belongs to one of the $17$ cases of Table~\ref{tab:small}. If $n=10$, then either all colour degrees
+of $G$ are at most $3$, and $G$ belongs to one of the $18$ classes above; or $G$ belongs to one of the $11$ cases of Table~\ref{tab:ten} or to one of the $3$ cases of Section~\ref{sec:cells}.
+For each of these $49$ cases, and for Lemma~\ref{lem:triple}, the computation shows that the formula of the case is unsatisfiable (Sections~\ref{sec:formulas} and~\ref{sec:trust}). By the construction of the formulas, no graph belongs to the case. This is a contradiction.
+\end{proof}
+
+\section{A second proof}\label{sec:second}
+
+A second proof of the lower bound was made with separately written formula programs and another case split. It does not use the triples $(a,b,r)$, Lemmas~\ref{lem:triple},~\ref{lem:pair} and~\ref{lem:star}, or the split by small colour degrees.
+It is complete for orders $7$ to $10$, so it confirms the lower bound in Theorem~\ref{thm:main}.
+
+\emph{What the two proofs share.} Both use four lemmas proved by hand: Lemma~\ref{lem:nf} (parity normal form), Lemma~\ref{lem:deg} (total degree), Lemma~\ref{lem:two} ($c$-good sets) and Lemma~\ref{lem:compl} (complements). Both also use the maximum cut argument and the enumeration of orders $1$ to $6$,
+and in our package the same solver, proof checkers and verification script. An error in one of these parts could affect both proofs. The case split and the programs that write the formulas are not shared.
+
+\emph{Orders 7 and 8} are one formula each. The formula for order $7$ does not use Lemma~\ref{lem:deg}.
+
+\emph{Orders 9 and 10.} Let $G$ be as in~\eqref{eq:nf}. Take the partitions $V_1,V_2$ (1-good) and $W_1,W_2$ (2-good) as in Section~\ref{sec:cells}, but now for every $G$.
+The four cells $V_i\cap W_j$ are good. None is empty, because otherwise three good sets would cover $V$. So the size matrix has positive entries. We call two matrices \emph{equivalent} if one arises from the other by exchanging the rows, exchanging the columns, or transposing (with an
+exchange of the colours). There are $10$ classes of equivalent matrices with sum $9$ and $16$ classes with sum $10$. Fix an order of these classes. All comparisons below are between classes: a matrix is \emph{earlier} than another one if its class comes first.
+Among all pairs of such partitions of $G$, choose one whose matrix is earliest. By exchanging rows, columns and colours, we may assume that this matrix is the representative of its class that is listed in Table~\ref{tab:second}.
+Then replacing only $V_1,V_2$ or only $W_1,W_2$ by another partition into two 1-good, respectively 2-good, sets never gives a matrix from an earlier class or an empty cell. The formulas contain
+these conditions, Lemma~\ref{lem:compl} for all sets, and the condition that no 3-partition is a majority partition.
+Within a cell the vertices are ordered by parities, degrees and rows. For the last four matrices of order $10$ in Table~\ref{tab:second}, the exchanges that do not change the matrix are also used, on the sequence of parities; this is again the choice of a
+lexicographically extreme naming.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lr@{\qquad}lr@{\qquad}lr@{}}\toprule
+\multicolumn{2}{@{}l}{Order 9} & \multicolumn{4}{l}{Order 10}\\
+Matrix & Leaves & Matrix & Leaves & Matrix & Leaves\\\midrule
+$6,1;1,1$ & 1 & $7,1;1,1$ & 1 & $5,2;2,1$ & 85\\
+$5,1;1,2$ & 1 & $5,1;1,3$ & 1 & $4,2;1,3$ & 1818\\
+$5,2;1,1$ & 1 & $6,2;1,1$ & 1 & $4,3;1,2$ & 721\\
+$4,1;1,3$ & 1 & $6,1;1,2$ & 1 & $4,3;2,1$ & 1450\\
+$4,3;1,1$ & 1 & $4,1;1,4$ & 1 & $4,2;2,2$ & 3874\\
+$4,2;1,2$ & 1 & $5,3;1,1$ & 1 & $3,3;3,1$ & 7963\\
+$4,2;2,1$ & 1 & $4,4;1,1$ & 1 & $3,3;2,2$ & 82\,186\\
+$3,2;1,3$ & 50 & $5,2;1,2$ & 98 & $3,2;2,3$ & 37\,063\\
+$3,3;2,1$ & 29\\
+$3,2;2,2$ & 448\\\midrule
+All 10 closed & 534 & \multicolumn{4}{l}{All 16 closed, 135\,265 leaves}\\\bottomrule
+\end{tabular}
+\caption{The second proof. With the single formulas of orders $7$ and $8$, orders $7$ to $9$ have $536$ leaves. The matrices are listed in the order used for the choice, one from each class. The entry $k_{11},k_{12};k_{21},k_{22}$ stands for the
+matrix with $k_{ij}=|V_i\cap W_j|$.}\label{tab:second}
+\end{table}
+
+Table~\ref{tab:second} shows the sizes of the split trees. All sixteen matrices of order $10$ are closed. By the choice above, a graph as in~\eqref{eq:nf} on $10$ vertices would satisfy the formula of one of them. So there is no such graph.
+Together with orders $7$ to $9$ and the enumeration of the smaller orders, this proves $N\ge10$ a second time. The full mode of the package solves the leaves of order $10$ again only if this is asked for; Section~\ref{sec:trust} says exactly what was checked, and when.
+
+\section{The formulas}\label{sec:formulas}
+
+Each case is written as a formula in conjunctive normal form. The formula is built so that \emph{every graph that belongs to the case, with suitably named vertices, gives a satisfying assignment}. This direction is all we need: if the
+formula is unsatisfiable, the case is empty. We describe the formulas of the first proof.
+
+\paragraph{Variables.} For each pair $u,v$ and colour $c$ there is a variable $x_{uv,c}$, which means that $uv$ is an edge of colour $c$. The clause $\lnot x_{uv,1}\lor\lnot x_{uv,2}$ allows at most one colour.
+Counters define variables for ``$d_c(v)\ge j$'' for all $j$, and for the parity of $d_c(v)$.
+
+Two further kinds of variables are tied to the edges \emph{in one direction only}. For a set $S$ and a vertex $v\notin S$, there is a variable $m_{v,c,S}$ with the implication ``if $m_{v,c,S}$ is true, then more than half of the colour-$c$ edges at $v$ go to $S$''.
+For a set $S$, there is a variable $B_S$ with the implication ``if $B_S$ is true, then some $m_{v,c,S\sm\{v\}}$ with $v\in S$ is true'', and so $S$ is bad. The converses are not demanded, except for $B_S$ in one condition named below. This is safe: given a graph in the case, set each of these variables to true
+exactly when the property in question holds. Then all these implications are satisfied, and every other clause becomes a true statement about the graph. Leaving out the converses can only make a formula easier to satisfy, so it cannot make a nonempty case look empty.
+The first implication is written as the clauses ``if $m_{v,c,S}$ and $d_c(v)\ge2j$, then $v$ has at least $j+1$ colour-$c$ neighbours in $S$'', for all $j\ge0$.
+
+\paragraph{Clauses.} Each condition in Sections~\ref{sec:lemmas}--\ref{sec:low} becomes a set of clauses.
+\begin{itemize}\itemsep2pt
+\item Normal form and total degree: clauses on parities, edges and degrees.
+\item ``$X$ is $c$-good'': for each $v\in X$ and each $T\subseteq X\sm\{v\}$, if $v$ is joined to all of $T$ in colour $c$, then $d_c(v)\ge2|T|$.
+\item ``$G$ is bad'': for each partition of $V$ into three nonempty classes, $B_S$ holds for at least one class $S$. Partitions with a class of more than $a$ vertices are omitted in the cases $(a,b,r)$, because such a class is bad anyway. In Section~\ref{sec:low} the clause lists the variables $m_{v,c,S\sm\{v\}}$ themselves instead of $B_S$. In Section~\ref{sec:cells} these clauses are not needed and are left out, because there every set of $4$ vertices is demanded to be bad.
+\item The conditions on $a$, $b$, $r$, on $z$ and $U$, and on the cells, as listed in Sections~\ref{sec:abr} and~\ref{sec:cells}. The $r$-condition uses $B_S$ in the opposite direction, ``if $S$ is bad, then $B_S$''. For $r\ge2$, clauses that force this for the sets concerned are added.
+\end{itemize}
+
+\paragraph{Order of the vertices.} The vertex set is divided into groups with fixed positions: $A,B,\{z\},U$ and the rest of $C$; or the four cells; or the four parity groups. Within a group the names are free (for Section~\ref{sec:low} the parity class is fixed by the group). For each admissible
+way to name the vertices, write down the degree vectors $(d_1,d_2)$ of the vertices in their order, followed by the rows of the coloured adjacency matrix $Q$. Entries of $Q$ are compared by: colour 1, then colour 2, then no edge. Take a naming for which this sequence is lexicographically largest.
+Let $i<j$ be two vertices of one group. Exchanging their names gives another admissible naming, so it does not give a larger sequence. We claim:
+\begin{quote}
+The degree vector of $i$ is at least that of $j$. If the two are equal, then row $i$ is at least row $j$ when the positions $i$ and $j$ are left out of both rows.
+\end{quote}
+The first part holds because position $i$ is the first place where the exchange can change the list of degree vectors, and there the vector of $i$ is replaced by that of $j$. Now let the degree vectors be equal. Then the exchange does not change this list, and only the matrices matter. Let $k\notin\{i,j\}$ be the first position with $Q_{ik}\ne Q_{jk}$.
+If there is none, the claim holds. Let $Q'$ be the matrix after the exchange. The positions $i$ and $j$ of row $i$ can be left out, because $Q'_{ii}=Q_{jj}=Q_{ii}$ (no edge) and $Q'_{ij}=Q_{ji}=Q_{ij}$.
+A row $l<i$ of $Q'$ differs from row $l$ of $Q$ at most in the columns $i$ and $j$, where the entries $Q_{li}=Q_{il}$ and $Q_{lj}=Q_{jl}$ are exchanged. So the earlier rows cause no trouble: row $l$ changes only if $Q_{il}\ne Q_{jl}$, and then its first change is in column $i$, from $Q_{il}$ to $Q_{jl}$.
+Hence, if $k<i$, the first difference between $Q$ and $Q'$ is in row $k$, column $i$; and if $k>i$, it is in row $i$, column $k$. In both cases the entry is $Q_{ik}$ before and $Q_{jk}$ after the exchange. Since $Q'$ does not give a larger sequence, $Q_{ik}$ is larger than $Q_{jk}$, as claimed.
+
+The formulas contain these conditions for all pairs in a group. If $a=b$, the sets $A$ and $B$ may be exchanged, so by the same
+choice the first vertex of $A$ has at least the degree vector of the first vertex of $B$. For $M_2$ and $M_3$ the same holds for the two cells of size $3$. The exchange of colours is used at most once in each case, as described above.
+
+\paragraph{Splitting.} A formula that is too hard is split on a variable $y$ into the two formulas with $y$ true and $y$ false, and so on. This gives a binary tree for each case. Its leaves are formulas with some variables fixed by unit clauses.
+If every inner node has both children and every leaf is unsatisfiable, then the formula at the root is unsatisfiable. How the split variables were chosen does not matter for correctness. Table~\ref{tab:leaves} lists the sizes.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Case & Variables & Clauses & Leaves & Time (s)\\\midrule
+$(4,2,1)$, $(4,2,2)$, $(4,2,3)$ & 23\,481 & 84\,623 & $1+1+1$ & 2\\
+$(4,3,1)$ & 54\,220 & 135\,522 & 474 & 5704\\
+$(4,3,2)$ & 54\,241 & 148\,355 & 186 & 2151\\
+$(4,4,1)$ & 54\,298 & 134\,176 & 11 & 120\\
+$(5,2,1)$, $(5,2,2)$ & 38\,837 & 112\,212 & $1+5$ & 55\\
+$(5,3,1)$ & 38\,868 & 103\,316 & 7 & 55\\
+$(6,2,1)$, $(7,1,1)$ & 52\,983 & 137\,071 & $1+1$ & 2\\
+$M_1$, $M_2$, $M_3$ & 29\,258 & 65\,501 & $6+28+76$ & 1001\\
+18 classes with colour degrees $\le3$ & 53\,635 & 136\,350 & 120 & 1103\\\midrule
+Order 7 (2 cases) & 3\,402 & 8\,621 & 2 & 0\\
+Order 8 (5 cases) & 8\,682 & 21\,620 & 5 & 1\\
+Order 9 (10 cases) & 22\,335 & 57\,358 & 13 & 66\\\midrule
+Total for the 49 cases &&& 939 & 10\,260\\
+Lemma~\ref{lem:triple} (7 vertices) & 364 & 1\,274 & 1 & 1\\\bottomrule
+\end{tabular}
+\caption{The first proof. If a line has several formulas, the largest numbers of variables and of clauses are given. The time is the total solver time for the leaves in the original run; it does not include checking.}\label{tab:leaves}
+\end{table}
+
+The eleven triples of order $10$ have $689$ leaves, the three matrices $110$, the $18$ classes $120$, and orders $7$ to $9$ have $20$, which gives $939$.
+The formulas of the second proof come from a different program with other variables: for every set $S$ and colour $c$ there is a variable for ``$S$ is $c$-bad''.
+
+\section{What was checked, and what must be trusted}\label{sec:trust}
+
+The formulas were refuted by the SAT solver CaDiCaL~\cite{CaDiCaL}, version 3.1.1. For each formula it writes a proof in the LRAT format~\cite{LRAT}, which a simple program can check.
+We use two such programs: a short checker written for this work, and \code{lrat-check}, which is distributed with DRAT-trim~\cite{DRATtrim}. The proofs of the first proof take about $49$ gigabytes, so we do not
+distribute them; those of order $10$ of the second proof took about $2.7$ terabytes. We distribute the programs that write the formulas, the split trees, and the SHA-256 hash of every leaf formula and, for the first proof, of the proof of every leaf.
+
+\paragraph{What the checkers check.} Our checker goes through the steps of a proof up to the first empty clause. It refuses the proof if a step up to there does not follow by unit propagation along its hints, also if no later step uses it. It does not look at hints that come after the conflict of a step has been found, or at anything
+after the first empty clause; the refutation is complete without them. So ``accepted'' means that the formula is refuted, not that every character of the proof file is correct. The program \code{lrat-check} also ignores hints after a conflict. In the version that we used it has a gap: it accepts the empty clause as the last step
+even if its hints give no conflict, and so it accepts a false proof of a satisfiable formula. Therefore it cannot replace our checker. We use it as an additional check of the other steps, and a leaf counts only if our checker accepts its proof.
+
+\paragraph{In what sense the solver need not be trusted.} The solver could write to the file from which it reads the formula, so the checkers do not use that file. When the solver has ended, the verification script writes the formula again from its own memory into a new folder whose name the solver was not given. It compares the hash,
+copies the proof there, and gives these two files to both checkers. A leaf is also refused if the solver has changed its input file. This protects against a \emph{wrong} solver: one that gives a wrong answer, writes a wrong proof, or overwrites its input. It does \emph{not} protect against a \emph{hostile} program with full
+rights on the machine. Such a program could, for example, keep running in the background, find the new folder, or replace the script or the checkers.
+
+\paragraph{The verification script.} The accompanying package contains \code{verify\_all.sh}, with two modes.
+\begin{itemize}\itemsep2pt
+\item \emph{Quick mode} (minutes). It enumerates all maps for $G_{11}$ and seven further bad graphs on $11$ vertices with two programs, and all graphs of orders $1$ to $6$. It derives the case lists again from the rules (R1)--(R6), the cell types and the parity classes. It writes the formula of each case again
+and walks through each tree from its root. It reports an error if a case or a branch is missing, occurs twice, is not needed, or has a formula with another hash. Finally it solves a random sample of the leaves.
+\item \emph{Full mode} (hours). It does the same, but solves \emph{every} leaf of the first proof and of orders $7$ to $9$ of the second proof again, and has each new proof accepted by the checkers. For order $10$ of the second proof it checks the split trees and the hashes of all leaf formulas, but it solves these leaves again only with the option \code{-{}-second-order-10}, which takes days. An interrupted run can be resumed from its log; the script then trusts the log and does not report a full check.
+\end{itemize}
+
+\paragraph{Runs.} For this release, the full mode was run once from start to end on the final programs and records (90 minutes with two threads): all $940$ formulas of the first proof and all $536$ formulas of orders $7$ to $9$ of the second proof were solved again, and both checkers accepted every proof.
+The $940$ proofs of the first proof have the recorded hashes. The log of this run and the list of its leaves are in the folder \code{logs}. The log states the hash of every program, test, record and graph file, and \code{tools/check\_log.py} compares them with the files in the package.
+
+Earlier runs were recorded inside the lab, and their logs are not in the package. In the original run, each of the $939$ leaves was refuted and its proof was accepted by \code{lrat-check} (alone, this would not be enough, as explained above). A first AI audit solved a random sample of $68$ of these leaves again, and a second one solved all $919$ leaves of order $10$ again; both checkers accepted all these proofs.
+The later review by another AI system (see the end of the paper) solved all $1476$ leaves again with its own script, and both checkers accepted all these proofs.
+
+\emph{Order $10$ of the second proof} has another status. Its 135\,265 leaves were solved once, inside the lab, with about $125$ hours of solver time for these leaves. Each proof was accepted at that time by \code{lrat-check} and by an earlier version of our checker, which also demands a conflict in every step. In that run the checkers read the formula from the file that the solver had read.
+The package contains the split trees and the hashes of the leaf formulas, and both modes check these completely. That each of these leaves is unsatisfiable is only \emph{recorded} there; the quick mode solves a few of them again, chosen at random.
+
+\paragraph{Tests of the formulas.} The step from the mathematics to the formulas is the part that no proof checker sees. The programs were read line by line in both audits and in the later review, and the following tests are in the package. They use the formulas of the proofs themselves: the program that lists the cases gives the name from which the formula is built. (The two tests of order 11 use the same programs, but no formula of the proofs.)
+\begin{itemize}\itemsep2pt
+\item \emph{Order 11, first program.} The package contains eight bad graphs with $11$ vertices, namely $G_{11}$ and seven others (six different graphs up to isomorphism and exchange of the colours). In normal form each of them belongs to the case $(5,4,1)$, and the unchanged formula of this case accepts it.
+\item \emph{Cases $(a,b,r)$ and Section~\ref{sec:low}.} By Theorem~\ref{thm:main}, there is no bad graph of order at most $10$, so the test graphs have majority 3-partitions. They were placed in their cases by a direct evaluation of the definitions. If exactly the clauses for the majority 3-partitions of the graph are removed from the formula of its case, then the formula accepts the graph; the unchanged formula rejects it.
+This was tested with $19$ random graphs in $7$ cases $(a,b,r)$, all with $r=1$, with $12$ random graphs in $4$ of the $18$ classes, and with $74$ graphs from a separate search in $16$ of the $28$ cases $(a,b,r)$ and $7$ of the $18$ classes. Among the $74$ graphs are $24$ with $r=2$, in the cases $(3,3,2)$ and $(4,2,2)$ of order $9$ and $(4,3,2)$ and $(5,2,2)$ of order $10$.
+\item \emph{Lemma~\ref{lem:compl} in the formulas.} The formulas of $(4,3,1)$, $(4,3,2)$ and $(4,4,1)$ of order $10$ contain Lemma~\ref{lem:compl}, which holds for bad graphs only. The test graphs counted above for these three cases satisfy it. A further random graph in the case $(4,4,1)$ violates it. The formula rejects this graph even without the clauses for its majority 3-partitions, and accepts it if the clauses of Lemma~\ref{lem:compl} are removed too.
+\item \emph{Lemma~\ref{lem:triple}.} The formula accepts $60$ random graphs on $7$ vertices when the clauses for their good triples are removed, and rejects each of them when one of these clauses is put back.
+\item \emph{Second program, orders $7$ to $10$.} For each of its $28$ formulas (one for each of the orders $7$ and $8$, ten for order $9$, sixteen for order $10$) there are two or three test graphs, $62$ in all. They satisfy Lemma~\ref{lem:compl} for all sets. With the true meaning of every variable, exactly the clauses for the majority 3-partitions of the graph are false.
+\item \emph{Order 11, second program.} $G_{11}$, brought to normal form, satisfies every clause of the second program, built for order $11$ with a random order of the classes of matrices.
+\item \emph{Section~\ref{sec:cells}.} We know no graph in which every set of $4$ vertices is bad. So this demand is kept only for the sets that are bad in the graph at hand, and all other clauses are kept. The formulas are compared with the definitions in both directions, with $40$ graphs in each direction for each of $M_1,M_2,M_3$:
+graphs that satisfy the definitions are accepted, and graphs that the formula accepts satisfy the definitions. The first graphs come from a second formula, written separately for this test. The test also damages the formula program in six ways and notices each damage.
+\end{itemize}
+These are tests, not proofs. For the other $12$ cases $(a,b,r)$ and $11$ classes of Section~\ref{sec:low} there is no test graph. In the search for them, the solver reported for each of these cases that no graph satisfies its conditions, even if the graph need not be bad. This was not checked with proofs. It includes all cases with $r=3$. We know no bad graph with $r\ge2$.
+
+\paragraph{What must be trusted.} A reader who runs the full mode relies on
+\begin{enumerate}\itemsep1pt
+\item the hand proofs in Sections~\ref{sec:lemmas}--\ref{sec:low};
+\item the programs that write the formulas of the first proof (about $500$ lines), in the sense stated at the start of Section~\ref{sec:formulas};
+\item the script that checks the coverage and matches formulas and proofs, and that no program on the machine works against it;
+\item the proof checker, together with compiler, interpreter, operating system and hardware.
+\end{enumerate}
+A reader who runs only the quick mode also relies on the recorded results for the leaves outside the sample. The upper bound $N\le10$ needs none of this, since Proposition~\ref{prop:g11} is proved by hand.
+The second proof supports item 2 for all orders, since its formulas come from a separate program. For order $10$ this support rests on our records, unless the reader solves its leaves again. It does not support item 1 for the shared lemmas, or items 3 and 4.
+
+\section{Related work}\label{sec:related}
+
+The notion and the problem are from~\cite{BPY}. The authors attribute the observation on one colour to Erd\H os. They prove that four classes always suffice and that it is NP-complete to decide whether a 2-edge-coloured graph has a majority 3-partition. They also use the probabilistic method to show that a majority 3-partition exists
+if the colour degrees are large enough compared to the maximum degree.
+
+The motivation comes from directed graphs. Kreutzer, Oum, Seymour, van der Zypen and Wood~\cite{KOSZW} proved that the vertices of every digraph can be coloured with four colours such that at most half of the out-neighbours of each vertex have its own colour, and studied the conjecture that three colours suffice.
+Theorem~\ref{thm:main} does not affect that conjecture. K\"uhn and Osthus~\cite{KO} study cuts that are large in several graphs on the same vertex set at once. They count all edges across the cut, whereas here there is a condition at each vertex. Ben-Ameur and Maddaloni~\cite{BM} study a fractional version of majority colouring for digraphs and mention~\cite{BPY} as a related model.
+
+\paragraph{Novelty.} To our knowledge, no graph with fewer than $147$ vertices and no lower bound for $N$ have been published before. In December 2026 we searched arXiv, OpenAlex, Crossref, zbMATH and the general web, also under related names such as unfriendly, external and internal partitions, defective colourings and simultaneous cuts.
+The only paper we found that cites~\cite{BPY} is~\cite{BM}. We did \emph{not} search MathSciNet or Chinese-language databases. Google Scholar and DBLP could not be used because they refused automated access, Semantic Scholar could only be used in part, and some older papers behind paywalls were not read. We have not asked the authors of~\cite{BPY} whether they know a smaller graph.
+
+\section{Open questions}\label{sec:open}
+
+The other questions in~\cite[Section~7]{BPY} remain open as far as we know, and the theorem does not answer them. $G_{11}$ is not complete. It is not eulerian in the sense of~\cite{BPY}, where the two colour degrees of every vertex are equal, since $d_1(u)=1$ and $d_2(u)=7$. It has vertices with colour degree $1$, and it has a good set of size $5>11/3$.
+\begin{enumerate}\itemsep2pt
+\item Does every 2-edge-coloured \emph{complete} graph have a majority 3-partition? What if $d_1(v)=d_2(v)$ at every vertex? Is there a $k$ such that it has one whenever all colour degrees are at least $k$? Is there always a good set of size at least $n/3$? All four questions are from~\cite{BPY}.
+\item Is there a proof by hand that $N\ge10$, or at least one with far fewer cases? Order $10$ is a close call: the package contains a graph on $10$ vertices (\code{graph/graph10.txt}, $26$ edges) with exactly one majority 3-partition, up to the names of the classes.
+\item How many bad graphs on $11$ vertices are there, and what is the least number of edges? We know two different bad graphs with $27$ edges (\code{graph/bad11\_5.txt} and \code{graph/bad11\_8.txt}), but have not tried to find the minimum or to classify the graphs.
+\item What is the smallest order of a graph with $k\ge3$ edge colours that has no majority partition into $k+1$ classes, or into $2^k-1$ classes, if such graphs exist?
+\end{enumerate}
+
+\section{What has not been done}\label{sec:notdone}
+
+\begin{itemize}\itemsep2pt
+\item The theorem is not formalised in Lean or any other proof assistant. The correctness of the programs that write the formulas is tested, not formally proved.
+\item For order $10$, the leaves of the second proof were solved only once, inside the lab (Section~\ref{sec:trust}).
+\item The proof files are not distributed; they can be produced again.
+\item Only simple graphs are covered. If two vertices may be joined by one edge of each colour, then $G_{11}$ is still an example, but our proof of the lower bound does not apply.
+\item No person outside the lab has reviewed the paper or the programs.
+\end{itemize}
+
+\paragraph{Use of AI systems.} This work was conducted by Anders Houlberg using Ainders Math Lab's AI-assisted research workflow, powered by commercial frontier language models from Google, OpenAI, and Anthropic. AI systems were used for the literature search, the search for the graph, the lemmas and their
+proofs, all programs, and the text. There were two audits inside the lab. Both were made by AI systems from Anthropic, separately from the authors of the proof. The first audit derived the lemmas of Section~\ref{sec:lemmas} and the case split of the first proof again, line by line. It had read the lemmas before, but it froze its own programs before it read the formula programs
+of the first proof. The second proof comes from this audit; most of its computation for order $10$ was done later, with the same formula programs. The second audit was given a release candidate of the paper and the package, and it wrote down its verdict before it saw any report of the authors. It checked all hand proofs, including Proposition~\ref{prop:g11} and the case split of Section~\ref{sec:second}, and found no error in the mathematics.
+It found a weakness in the verification script, which could have accepted the work of a wrong solver, and some smaller faults, which were repaired.
+After that, an AI system from OpenAI reviewed a later release candidate. It found the theorem sound, given what must be trusted according to Section~\ref{sec:trust}. It found one false statement about a test: the text said that the formula of the case $(4,4,1)$ had been tested, but the test used it without the clauses of Lemma~\ref{lem:compl}. It also found ten smaller faults. The test, the text and the smaller faults are repaired in this version.
+The final review of the frozen version is done with AI systems from OpenAI and Google; this text was written before that review and does not report its result. There is no Lean formalisation. The author takes full responsibility for the content.
+
+\paragraph{Availability and licence.} The programs, the case records and this paper form one archive, and the complete archive, including the paper, is under the MIT licence.
+
+\begin{thebibliography}{9}\small
+\bibitem{BPY} J.~Bang-Jensen, F.~Pirot and A.~Yeo, Vertex-partitions of 2-edge-colored graphs, arXiv:2508.18957v1, 2025. \url{https://arxiv.org/abs/2508.18957}
+\bibitem{BM} W.~Ben-Ameur and A.~Maddaloni, Fractional majority coloring of digraphs: bounds and inapproximability, arXiv:2610.11997, 2026. \url{https://arxiv.org/abs/2610.11997}
+\bibitem{LRAT} L.~Cruz-Filipe, M.~Heule, W.~Hunt, M.~Kaufmann and P.~Schneider-Kamp, Efficient certified RAT verification, arXiv:1612.02353, 2016. \url{https://arxiv.org/abs/1612.02353}
+\bibitem{KOSZW} S.~Kreutzer, S.~Oum, P.~Seymour, D.~van der Zypen and D.~R.~Wood, Majority colourings of digraphs, \emph{Electronic Journal of Combinatorics} 24(2) (2017), \#P2.25. \url{https://doi.org/10.37236/6410}
+\bibitem{KO} D.~K\"uhn and D.~Osthus, Maximizing several cuts simultaneously, arXiv:math/0503403, 2005. \url{https://arxiv.org/abs/math/0503403}
+\bibitem{CaDiCaL} F.~Pollitt, M.~Fleury, K.~Fazekas, N.~Froleyks, A.~Schidler, D.~Schreiber and A.~Biere, CaDiCaL 3.0, SAT 2026. \url{https://doi.org/10.4230/LIPIcs.SAT.2026.40}
+\bibitem{DRATtrim} N.~Wetzler, M.~J.~H.~Heule and W.~A.~Hunt, Jr., DRAT-trim: Efficient checking and trimming using expressive clausal proofs, SAT 2014. Program: \url{https://github.com/marijnheule/drat-trim}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,84 @@
+started 2026-12-27 07:08 UTC
+mode full; solver CaDiCaL 3.1.1; proof checkers: lrat_check (in this package), lrat-check (installed)
+1. Files
+  36 files agree with MANIFEST.sha256
+  SHA-256 of the programs, tests, records and graphs of this run:
+  98608b642ec087ab97bb98e619ea6d18e7d86d45691c140fdf88c694a78f60fb  first_proof/encode.py
+  d2ced695e9674e507c144c40605280985f4e50cd1194f6acc27f327c09c8447a  first_proof/good_triple.py
+  981b2abc6e2f35d2bc788ba2f41985133123e7bca94240bff4448f12dd782874  first_proof/leaves.jsonl
+  5ffe7951b3da5c9bf2045cc97c5d93c9d14033dc36fdd04f2b354958866ead23  graph/bad11_2.txt
+  03580dd27199195bee815c198d3735cb2337f0559205805b9205d5ebfd84475c  graph/bad11_3.txt
+  3d0f56551097e8aefdcbeaa1b9a9417f8936d087f606d14756f20687e4f36016  graph/bad11_4.txt
+  cf4d493a07baf33ea8202fbfca0eb8d44ef3a8fb0ef159bbeb689bdb53aed891  graph/bad11_5.txt
+  99cb7b30e8517185774b1b75891b8f3ccb59b8768e4e0f56716b8eb124c0d8ab  graph/bad11_6.txt
+  38e25dbeed87950af9edc30af3ec7a0b77021e8d1c987802bdcf81a6212f3dbc  graph/bad11_7.txt
+  0e3c57f25172c714742cfb15fb8d479b7a0955fd9ec87347e064c86011c2535e  graph/bad11_8.txt
+  237153ffdf84fbb3212fee3fa75e96d0e8ea988566bc7a0bc9011ca7e96c2185  graph/graph10.txt
+  4206c321ee6c57392005ca1f303ec168a70508f7304223e072704318cb4a7af3  graph/graph11.txt
+  0361eca410ee5076aeb9f4196afcf897354b560999bc65d4d1d13c5130f3e5b9  graph/graph11_case.txt
+  51bfe32f2e9cfe58869a5bad433211475bb7494266d752ea791110ecdb36fedb  second_proof/encode2.py
+  90d49a9afeba0ed9a45ab9610acc8ca7275a96ab22668cbfb233e3eea4a65da9  second_proof/leaves_7_to_9.jsonl
+  2a6d74fb611302a58b9962977f9d2bb8a4a53f25dfc672399262d3da1e49309a  second_proof/trees_10.txt
+  588ca68fe9bebd51332b7d69efd007c39c35178df3d1615eaa15a9f41c0820f8  tests/graphs_first.txt
+  3483cedc5597e0607a10ae1adc4e1b003ea8960855ff672464eb30bc52c1e2ef  tests/graphs_second.txt
+  54e8dc8a7650ab3b9a53813d4ef74bf260135b7387c598b36195b9da0500dcd8  tests/run_tamper_tests.py
+  43bf4a173d732006e5f9f9b5a41300ef97c241e1e5c9f2917c3e5d93ec244a70  tests/test_cells.py
+  c236ef1bd3efac27ec86f765671674853644b6b6be2119e0be73ef338d208716  tests/test_encoder.py
+  6981a273298a64540942b92eb19a5c84f1ff408d40bce1095e9ffd1f0ca61465  tests/test_hand_proof.py
+  3bab82d9a08498913778fbdc6af2f0482714c258382a33871b3e5509fcc65a15  tools/check_log.py
+  20a394c271f2254e42d89855330291dd9a0cbad2e6be71cc0ccb09fe0ec52ea4  tools/enumerate_graph.c
+  f5bab7b164676614065e07112bd2c6f8d870ca979f3ffcffe83c15a2e7f0d46c  tools/import_second.py
+  66d09ec75d8a95941a1f2ef85e16183119269473e4b5d7215729e53d3a8b39c1  tools/lrat_check.cpp
+  5444ec028278a8ec8e374b1cf1f37add47c63cecfd2b66fd345614646ef9207a  tools/make_manifest.py
+  0b8c06503989e3565cf139e6ca60eb2602b1c1deef407f2a68b01b6ace1befe0  tools/small_orders.cpp
+  5c42183ad72b81575e7e3a0080750dcd1f2fd99b4934de1971cd4d811f53239a  tools/verify.py
+  3ca9f82ed95042159632067448f69ae4595c72beacb91c4b15376a2cde63d7a4  verify_all.sh
+2. Upper bound: the 11-vertex graph
+  31 edges; none of the 177147 maps to three classes is a majority partition (two programs)
+  7 further graphs on 11 vertices, with 27 to 31 edges: the same result
+  the graph on 10 vertices in graph10.txt has exactly one majority 3-partition, up to the names of the classes
+3. Orders 1 to 6, by enumeration of all graphs
+  every graph has a majority 3-partition
+4. Positive control of the encoder
+  the case formula (5,4,1) of order 11 accepts the 11-vertex graph
+5. Coverage audit
+  first proof, orders 7-10: 50 cases, 940 leaves, no case missing, all formulas regenerated and equal by SHA-256
+  second proof, orders 7-9: 12 cases, 536 leaves, no case missing, all formulas regenerated and equal by SHA-256
+  second proof, order 10: 16 cases, 135265 leaves, no case missing, all formulas regenerated and equal by SHA-256
+  second proof, order 10: 16 of 16 matrices are closed; open: none
+6. All leaves
+    first proof: 50 of 940 solved, 256 s
+    first proof: 100 of 940 solved, 560 s
+    first proof: 150 of 940 solved, 812 s
+    first proof: 200 of 940 solved, 1091 s
+    first proof: 250 of 940 solved, 1380 s
+    first proof: 300 of 940 solved, 1658 s
+    first proof: 350 of 940 solved, 1922 s
+    first proof: 400 of 940 solved, 2159 s
+    first proof: 450 of 940 solved, 2383 s
+    first proof: 500 of 940 solved, 2635 s
+    first proof: 550 of 940 solved, 2920 s
+    first proof: 600 of 940 solved, 3209 s
+    first proof: 650 of 940 solved, 3489 s
+    first proof: 700 of 940 solved, 3680 s
+    first proof: 750 of 940 solved, 3827 s
+    first proof: 800 of 940 solved, 4043 s
+    first proof: 850 of 940 solved, 4295 s
+    first proof: 900 of 940 solved, 4588 s
+  first proof: 940 of 940 leaves solved now, all UNSAT with an accepted proof, 4762 s; 940 proofs identical to the recorded ones
+    second proof, orders 7-9: 50 of 536 solved, 56 s
+    second proof, orders 7-9: 100 of 536 solved, 98 s
+    second proof, orders 7-9: 150 of 536 solved, 134 s
+    second proof, orders 7-9: 200 of 536 solved, 174 s
+    second proof, orders 7-9: 250 of 536 solved, 278 s
+    second proof, orders 7-9: 300 of 536 solved, 367 s
+    second proof, orders 7-9: 350 of 536 solved, 413 s
+    second proof, orders 7-9: 400 of 536 solved, 458 s
+    second proof, orders 7-9: 450 of 536 solved, 540 s
+    second proof, orders 7-9: 500 of 536 solved, 601 s
+  second proof, orders 7-9: 536 of 536 leaves solved now, all UNSAT with an accepted proof, 647 s
+  leaf list: 1476 lines, sha256 9722e3664a57029d11c268ffb97fd1347285d1fa668f8f93a607f6e2c6f347ed
+FULL CHECK PASSED in 5426 s.
+First proof: every leaf of orders 7-10 was refuted with an accepted proof, so N >= 10; with the graph, N = 10
+(given the hand proofs in the paper and the correctness of the encoder).
+Second proof: every leaf of orders 7-9 was refuted in the same way. Order 10: coverage and formula hashes checked, leaves not solved in this run.

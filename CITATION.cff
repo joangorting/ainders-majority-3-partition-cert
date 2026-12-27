@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this result, the graph or the programs, please cite this work."
+title: "The smallest 2-edge-coloured graph without a majority 3-partition has 11 vertices: a computer-assisted proof"
+type: software
+authors:
+  - family-names: "Houlberg"
+    given-names: "Anders"
+    affiliation: "Ainders Math Lab, Copenhagen, Denmark"
+    orcid: "https://orcid.org/0009-0001-5943-3957"
+version: "1.0.0"
+date-released: "2026-12-27"
+license: "MIT"
+abstract: "The largest N such that every 2-edge-coloured graph on N vertices has a majority 3-partition is 10. Paper, 11-vertex graph, formula programs, case records and verification scripts. The complete archive, including the paper, is under the MIT licence."
+keywords:
+  - "majority partition"
+  - "2-edge-coloured graph"
+  - "SAT solving"
+  - "LRAT"
+  - "computer-assisted proof"
